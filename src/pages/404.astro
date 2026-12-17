@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base lang="fr" page="404" title="Page introuvable · Ilyas Ben Alla" description="Cette page n'existe pas.">
+  <section class="nf wrap">
+    <h1 class="display">Cette page n'existe pas.</h1>
+    <p>Elle a peut-être changé d'adresse. <span lang="en">This page doesn't exist.</span></p>
+    <p class="nf__cta"><a class="btn btn--solid" href="/">Retour à l'accueil</a><a class="btn" href="/en/" lang="en">English home</a><a class="btn" href="/cv/CV_Ilyas_BEN_ALLA_FR.pdf">CV</a></p>
+  </section>
+</Base>
+<style>
+  .nf { padding-top: clamp(8rem, 20vh, 12rem); min-height: 60vh; }
+  h1 { font-size: clamp(2.4rem, 6vw, 5rem); color: var(--coral); margin: 0 0 1rem; line-height: 1.02; }
+  .nf__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+</style>

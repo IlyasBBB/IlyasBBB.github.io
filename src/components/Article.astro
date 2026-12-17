@@ -1,0 +1,109 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import portrait from '../assets/ilyas-corail.png';
+import { routes, ui, contact, type Lang, type RouteKey } from '../data/site';
+
+interface Props { entry: CollectionEntry<'pages'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const lang = d.lang as Lang;
+const t = ui[lang];
+const L = lang === 'fr'
+  ? { thirty: 'En 30 secondes', code: 'Voir le code', back: 'Tous les travaux', next: 'Étude suivante', contact: 'Une question sur ce travail ?' }
+  : { thirty: 'In 30 seconds', code: 'See the code', back: 'All work', next: 'Next case study', contact: 'A question about this work?' };
+const slugKey: Record<string, RouteKey> = { 'cfl-cargo': 'cfl', projex: 'projex', investmind: 'investmind' };
+
+let next: CollectionEntry<'pages'> | undefined;
+if (d.kind === 'case') {
+  const cases = (await getCollection('pages', (e) => e.data.lang === lang && e.data.kind === 'case'))
+    .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+  const i = cases.findIndex((c) => c.data.page === d.slug);
+  next = cases[(i + 1) % cases.length];
+}
+---
+<article class={`article article--${d.kind}`}>
+  <header class="article__head wrap">
+    {d.kind === 'case' && <a class="article__back" href={`${routes.home[lang]}#travaux`}><span aria-hidden="true">← </span>{L.back}</a>}
+    <h1 class="display" data-lines>{d.title}</h1>
+    {d.lead && <p class="article__lead">{d.lead}</p>}
+    {d.meta && <p class="article__meta">{d.meta}</p>}
+  </header>
+
+  {d.summary && (
+    <section class="thirty wrap" aria-labelledby="thirty">
+      <h2 id="thirty">{L.thirty}</h2>
+      <ul>{d.summary.map((s) => <li data-reveal>{s}</li>)}</ul>
+      {d.code && <a class="btn" href={d.code}>{L.code}<span aria-hidden="true"> ↗</span></a>}
+    </section>
+  )}
+
+  {d.slug === 'a-propos' && (
+    <div class="about-photo wrap">
+      <Picture src={portrait} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 560]} sizes="(max-width: 760px) 60vw, 280px"
+        alt={lang === 'fr' ? "Portrait d'Ilyas Ben Alla" : 'Portrait of Ilyas Ben Alla'} />
+    </div>
+  )}
+
+  <div class="prose wrap">
+    <Content />
+  </div>
+
+  <div class="article__end wrap">
+    {next && (
+      <a class="next" href={routes[slugKey[next.data.page]][lang]}>
+        <span class="next__label">{L.next}</span>
+        <span class="next__title display">{next.data.title}</span>
+      </a>
+    )}
+    <div class="article__contact">
+      <p>{L.contact}</p>
+      <a class="btn btn--solid" href={`mailto:${contact.email}`}>{t.write}</a>
+      <a class="btn" href={t.cv}>{lang === 'fr' ? 'Télécharger mon CV' : 'Download my CV'}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .article { padding-top: clamp(6rem, 12vh, 8rem); }
+  .article .wrap { max-width: 860px; }
+  .article__back { display: inline-block; padding: 0.5rem 0; margin-bottom: 1rem; color: var(--muted); text-decoration: none; font-size: var(--t-small); }
+  .article__back:hover { color: var(--coral); }
+  h1 { font-size: clamp(2.2rem, 5.2vw, 4.4rem); line-height: 1.02; margin: 0 0 1.25rem; color: var(--coral); font-weight: 800; }
+  .article__lead { font-size: var(--t-lead); color: var(--paper); margin: 0 0 1rem; max-width: 56ch; }
+  .article__meta { color: var(--muted); font-size: var(--t-small); margin: 0; max-width: 70ch; }
+
+  .thirty { margin-top: 2.5rem; }
+  .thirty h2 { font-family: var(--font-text); font-size: var(--t-small); font-weight: 600; letter-spacing: 0.02em; color: var(--muted); margin: 0 0 0.75rem; }
+  .thirty ul { list-style: none; margin: 0 0 1.5rem; padding: 0; border-top: 1px solid var(--hair); }
+  .thirty li { padding: 1rem 0; border-bottom: 1px solid var(--hair); font-size: var(--t-lead); color: var(--paper); }
+
+  .about-photo { margin-top: 2rem; }
+  .about-photo :global(img) { width: 280px; max-width: 60vw; height: auto; border-radius: var(--radius); background: var(--ground-2); }
+
+  .prose { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .prose :global(h2) { font-family: var(--font-display); font-stretch: 88%; font-size: var(--t-h2); line-height: 1.08; letter-spacing: -0.02em; color: var(--coral); margin: 3.5rem 0 1.25rem; }
+  .prose :global(p), .prose :global(li) { max-width: 62ch; text-wrap: pretty; }
+  .prose :global(p) { margin: 0 0 1.1rem; }
+  .prose :global(strong) { color: var(--paper); font-weight: 600; }
+  .prose :global(ul) { padding-left: 1.2rem; margin: 0 0 1.25rem; }
+  .prose :global(li) { margin-bottom: 0.4rem; }
+  .prose :global(li::marker) { color: var(--coral); }
+  .prose :global(code) { font-size: 0.92em; background: var(--ground-2); padding: 0.1em 0.35em; border-radius: 4px; }
+  .prose :global(.src) { font-size: var(--t-small); color: var(--faint); border-left: 2px solid var(--hair-strong); padding-left: 0.8rem; }
+  .prose :global(img) { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--hair); margin-top: 1.5rem; }
+  .prose :global(.caption) { font-size: var(--t-small); color: var(--muted); margin-top: 0.6rem; }
+  .prose :global(.diagram) { margin: 2rem 0; overflow-x: auto; overscroll-behavior-x: contain; }
+  .prose :global(.diagram img) { min-width: 760px; }
+  .prose :global(.diagram img) { border: 0; background: var(--ground-2); border-radius: var(--radius); }
+  .prose :global(figcaption) { font-size: var(--t-small); color: var(--muted); margin-top: 0.6rem; }
+
+  .article__end { margin-top: clamp(4rem, 8vw, 6rem); display: grid; gap: 2.5rem; }
+  .next { display: block; padding: 1.75rem; border: 1px solid var(--hair); border-radius: var(--radius); text-decoration: none; background: var(--ground-2); transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease); }
+  .next:hover { border-color: var(--hair-strong); background: var(--ground-3); color: inherit; }
+  .next__label { display: block; color: var(--muted); font-size: var(--t-small); margin-bottom: 0.4rem; }
+  .next__title { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; color: var(--coral); font-weight: 700; }
+  .article__contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+  .article__contact p { margin: 0 1rem 0 0; color: var(--paper); font-weight: 500; }
+</style>

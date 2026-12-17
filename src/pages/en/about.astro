@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
+const entry = (await getCollection('pages')).find((e) => e.id === 'en/a-propos')!;
+---
+<Base lang="en" page="about" title={`${entry.data.title} · Ilyas Ben Alla`} description={entry.data.lead ?? entry.data.title}>
+  <Article entry={entry} />
+</Base>

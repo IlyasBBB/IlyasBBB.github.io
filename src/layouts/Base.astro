@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import { contact, routes, ui, type Lang, type RouteKey } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  page: RouteKey | '404';
+  title: string;
+  description: string;
+}
+const { lang, page, title, description } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const r = (k: RouteKey, l: Lang = lang) => routes[k][l];
+const site = Astro.site!;
+const canonical = page === '404' ? undefined : new URL(routes[page][lang], site).href;
+const ogImage = new URL('/og.png', site).href;
+const switchHref = page === '404' ? routes.home[other] : routes[page][other];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {canonical && <link rel="canonical" href={canonical} />}
+  {page !== '404' && <>
+    <link rel="alternate" hreflang="fr" href={new URL(routes[page].fr, site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(routes[page].en, site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(routes[page].fr, site).href} />
+  </>}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {canonical && <meta property="og:url" content={canonical} />}
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#180d0a" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  </script>
+</head>
+<body>
+  <a class="skip" href="#contenu">{t.skip}</a>
+  <header class="site-head">
+    <div class="site-head__in">
+      <a class="site-head__name" href={r('home')}>Ilyas Ben Alla</a>
+      <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+        <ul>
+          <li class="opt"><a href={`${r('home')}#travaux`}>{t.nav.work}</a></li>
+          <li class="opt"><a href={r('ai')} aria-current={page === 'ai' ? 'page' : undefined}>{t.nav.ai}</a></li>
+          <li class="opt"><a href={r('about')} aria-current={page === 'about' ? 'page' : undefined}>{t.nav.about}</a></li>
+          <li><a href={switchHref} hreflang={other} lang={other} aria-label={t.nav.otherLabel}>{t.nav.other}</a></li>
+          <li><a class="cv" href={t.cv}>{t.nav.cv}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="site-foot" id="contact">
+    <div class="wrap site-foot__in">
+      <p class="site-foot__avail">{t.availability}</p>
+      <ul>
+        <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li><a href={contact.phoneHref}>{contact.phone}</a></li>
+        <li><a href={contact.linkedin}>LinkedIn</a></li>
+        <li><a href={contact.github}>GitHub</a></li>
+        <li><a href={t.cv}>{t.footerCv}</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    import { initMotion } from '../scripts/motion';
+    initMotion();
+  </script>
+</body>
+</html>
+
+<style>
+  .site-head { position: fixed; inset: 0 0 auto; z-index: 50; padding: 10px var(--gutter); background: var(--veil); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
+  .site-head__in { display: flex; justify-content: space-between; align-items: center; max-width: 1600px; margin-inline: auto; }
+    .site-head__name { font-weight: 600; color: var(--coral); text-decoration: none; padding: 8px 0; }
+  .site-head nav ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 4px; border-radius: 999px; }
+  .site-head nav a { display: block; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: var(--t-small); color: var(--paper); transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
+  .site-head nav a:hover { background: var(--coral-wash); color: var(--coral); }
+  .site-head nav a[aria-current='page'] { color: var(--coral); }
+  .site-head nav a.cv { background: var(--coral); color: var(--ground); font-weight: 600; }
+  .site-head nav a.cv:hover { background: var(--paper); }
+  @media (max-width: 720px) { .site-head .opt { display: none; } }
+
+  .site-foot { margin-top: clamp(5rem, 10vw, 8rem); border-top: 1px solid var(--hair); }
+  .site-foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem 3rem; font-size: var(--t-small); }
+  .site-foot__avail { margin: 0; color: var(--paper); }
+  .site-foot ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+</style>
