@@ -1,10 +1,11 @@
 ---
 import '../styles/global.css';
-import { contact, routes, ui, type Lang, type RouteKey } from '../data/site';
+import { contact, routes, ui, workUrl, type Lang, type RouteKey } from '../data/site';
 
 interface Props {
   lang: Lang;
-  page: RouteKey | '404';
+  /** a fixed route key, a work page slug, or '404' */
+  page: string;
   title: string;
   description: string;
 }
@@ -12,10 +13,11 @@ const { lang, page, title, description } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const r = (k: RouteKey, l: Lang = lang) => routes[k][l];
+const urlFor = (l: Lang) => (page in routes ? routes[page as RouteKey][l] : workUrl(page, l));
 const site = Astro.site!;
-const canonical = page === '404' ? undefined : new URL(routes[page][lang], site).href;
+const canonical = page === '404' ? undefined : new URL(urlFor(lang), site).href;
 const ogImage = new URL('/og.png', site).href;
-const switchHref = page === '404' ? routes.home[other] : routes[page][other];
+const switchHref = page === '404' ? routes.home[other] : urlFor(other);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -26,9 +28,9 @@ const switchHref = page === '404' ? routes.home[other] : routes[page][other];
   <meta name="description" content={description} />
   {canonical && <link rel="canonical" href={canonical} />}
   {page !== '404' && <>
-    <link rel="alternate" hreflang="fr" href={new URL(routes[page].fr, site).href} />
-    <link rel="alternate" hreflang="en" href={new URL(routes[page].en, site).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL(routes[page].fr, site).href} />
+    <link rel="alternate" hreflang="fr" href={new URL(urlFor('fr'), site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(urlFor('en'), site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(urlFor('fr'), site).href} />
   </>}
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />

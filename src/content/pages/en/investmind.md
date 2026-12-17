@@ -3,10 +3,13 @@ lang: "en"
 page: "investmind"
 title: "An AI agent that isn't allowed to make things up"
 kind: "case"
-order: 3
 summary: ["You write a request in French, such as \"low-risk projects with a strong environmental impact\". The agent returns the 3 projects to shortlist out of 2,000 real World Bank projects, with a passage from the documents that supports the choice.", "It runs on a laptop, with no GPU and no call to an outside service: about 2 minutes per analysis.", "Across the 8 analyses evaluated, no invented figure and no invented quote."]
 meta: "November 2026 · Python, Ollama (Qwen 2.5, 3 billion parameters), scikit-learn, LightGBM, Streamlit, Three.js"
 code: "https://github.com/IlyasBBB/ia-agentique-investissement"
+order: 3
+card: {"name": "InvestMind", "where": "AI agent for investment decisions", "big": "8 of 8", "bigLabel": "analyses with no invented figure or quote", "line": "A request written in plain French becomes a ranked shortlist, with its sources."}
+cover: "../../../assets/work/investmind-application.png"
+coverAlt: "The InvestMind app"
 ---
 
 ## The problem

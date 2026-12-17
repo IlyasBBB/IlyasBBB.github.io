@@ -3,12 +3,11 @@ import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Article from '../../../components/Article.astro';
 export async function getStaticPaths() {
-  const cases = await getCollection('pages', (e) => e.data.lang === 'en' && e.data.kind === 'case');
+  const cases = await getCollection('pages', (e) => e.data.lang === 'en' && e.data.kind !== 'page');
   return cases.map((entry) => ({ params: { slug: entry.data.page }, props: { entry } }));
 }
 const { entry } = Astro.props;
-const key = ({ 'cfl-cargo': 'cfl', projex: 'projex', investmind: 'investmind' } as const)[entry.data.page as 'cfl-cargo'];
 ---
-<Base lang="en" page={key} title={`${entry.data.title} · Ilyas Ben Alla`} description={entry.data.summary?.[0] ?? entry.data.title}>
+<Base lang="en" page={entry.data.page} title={`${entry.data.title} · Ilyas Ben Alla`} description={entry.data.summary?.[0] ?? entry.data.title}>
   <Article entry={entry} />
 </Base>

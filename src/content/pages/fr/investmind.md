@@ -3,10 +3,13 @@ lang: "fr"
 page: "investmind"
 title: "Un agent IA qui n'a pas le droit d'inventer"
 kind: "case"
-order: 3
 summary: ["On écrit une demande en français, par exemple « des projets peu risqués avec un fort impact environnemental ». L'agent rend les 3 projets à retenir parmi 2 000 projets réels de la Banque mondiale, avec un passage des documents qui justifie le choix.", "Il tourne sur un PC portable, sans carte graphique ni appel à un service externe : environ 2 minutes par analyse.", "Sur 8 analyses évaluées, aucun chiffre ni aucune citation inventés."]
 meta: "Novembre 2026 · Python, Ollama (Qwen 2.5, 3 milliards de paramètres), scikit-learn, LightGBM, Streamlit, Three.js"
 code: "https://github.com/IlyasBBB/ia-agentique-investissement"
+order: 3
+card: {"name": "InvestMind", "where": "Agent IA d'aide à la décision", "big": "8 sur 8", "bigLabel": "analyses sans chiffre ni citation inventés", "line": "Une demande écrite en français devient un classement chiffré, avec ses sources."}
+cover: "../../../assets/work/investmind-application.png"
+coverAlt: "L'application InvestMind"
 ---
 
 ## Le problème

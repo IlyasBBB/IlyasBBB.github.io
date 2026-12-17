@@ -3,10 +3,13 @@ lang: "en"
 page: "projex"
 title: "A ticketing app, written twice before it was right"
 kind: "case"
-order: 2
 summary: ["A Django ticket-tracking app, used by the 6-person team at Cosumar's Digital Factory.", "The first two versions were scrapped because I'd misunderstood the need; prototypes shown to the users then led to the right one.", "Two years later, I reworked the code: access flaws fixed, workflow enforced on the server, 32 tests, continuous integration."]
 meta: "Cosumar's Digital Factory, Casablanca · July – August 2024 (6 weeks), reworked in November 2026 · web developer intern · Django, JavaScript"
 code: "https://github.com/IlyasBBB/Gestion-de-projets"
+order: 2
+card: {"name": "ProjeX", "where": "Cosumar's Digital Factory", "big": "6", "bigLabel": "people on the team used it", "line": "A ticket-tracking app built with its users, then reworked to make it hold up."}
+cover: "../../../assets/work/projex-tableau.png"
+coverAlt: "The ProjeX administrator board"
 ---
 
 ## The need

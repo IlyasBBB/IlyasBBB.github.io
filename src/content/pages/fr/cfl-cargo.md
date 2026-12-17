@@ -3,9 +3,12 @@ lang: "fr"
 page: "cfl-cargo"
 title: "Huit mois sur l'ERP d'un opérateur de fret ferroviaire"
 kind: "case"
-order: 1
 summary: ["−65 % de temps sur chaque campagne de tests de non-régression : environ 2 heures à la main, autour de 40 minutes une fois automatisée.", "Pilotage fonctionnel d'un module de l'ERP, du besoin à la mise en production : comité de projet chaque semaine, recette de chaque livraison, formation des utilisateurs.", "Tout le suivi du projet passé de Microsoft Planner à Jira, devenu l'outil de l'équipe."]
 meta: "CFL Cargo, Dudelange (Luxembourg) · septembre 2025 – avril 2026 · stagiaire dans l'équipe de gestion de projet de l'ERP Corail, encadré par le manager de l'équipe"
+order: 1
+card: {"name": "CFL Cargo", "where": "ERP de fret ferroviaire, Luxembourg", "big": "−65 %", "bigLabel": "de temps de test", "line": "Tests de non-régression automatisés, puis pilotage fonctionnel d'un module, du besoin à la mise en production."}
+cover: "../../../assets/work/cfl-cover.png"
+coverAlt: "Schéma du parcours d'une visite de train, du quai à l'ERP"
 ---
 
 ## Le contexte

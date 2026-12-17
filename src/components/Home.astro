@@ -1,14 +1,19 @@
 ---
 import { Picture, Image } from 'astro:assets';
-import forum from '../assets/work/forum-ecc.png';
+import { getCollection } from 'astro:content';
 import portrait from '../assets/ilyas-corail.png';
 import { home } from '../data/home';
-import { routes, ui, contact, type Lang } from '../data/site';
+import { routes, ui, contact, workUrl, type Lang } from '../data/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const h = home[lang];
 const t = ui[lang];
+const works = (await getCollection('pages', (e) => e.data.lang === lang && e.data.kind !== 'page'))
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const W = lang === 'fr'
+  ? { title: 'Travaux', intro: `${works.length} travaux, des stages aux projets personnels. Les quatre premiers sont racontés en détail, chaque carte ouvre ses captures et ses sources.`, detail: 'Étude détaillée', open: 'Voir le travail' }
+  : { title: 'Work', intro: `${works.length} pieces of work, from internships to personal projects. The first four are told in detail; every card opens its screenshots and sources.`, detail: 'Detailed case study', open: 'See the work' };
 const count = (big: string) => {
   const m = big.match(/^(\D*)(\d+)(.*)$/);
   return m && !big.includes(' ') ? { n: m[2], fmt: `${m[1]}{n}${m[3]}` } : null;
@@ -52,21 +57,31 @@ const count = (big: string) => {
 </section>
 
 <section class="works wrap" id="travaux" aria-labelledby="works-title">
-  <h2 id="works-title" class="display" data-lines>{h.workTitle}</h2>
+  <div class="works__head">
+    <h2 id="works-title" class="display" data-lines>{W.title}</h2>
+    <p>{W.intro}</p>
+  </div>
   <ol class="works__list">
-    {h.works.map((w) => {
-      const c = count(w.big);
+    {works.map((w) => {
+      const c = w.data.card!;
+      const n = count(c.big);
       return (
-        <li class="work" data-reveal>
-          <a class="work__link" href={routes[w.key][lang]}>
-            <p class="work__big display" data-count={c?.n} data-format={c?.fmt}>{w.big}</p>
-            <p class="work__biglabel">{w.bigLabel}</p>
-            <h3 class="work__name">{w.name}</h3>
-            <p class="work__where">{w.where}</p>
-            <p class="work__line">{w.line}</p>
-            <ul class="work__facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
-            <p class="work__src">{w.source}</p>
-            <span class="work__more">{h.readCase}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <li class={`work work--${w.data.kind}`} data-reveal>
+          <a class="work__link" href={workUrl(w.data.page, lang)}>
+            {w.data.cover && (
+              <div class="work__media">
+                <Image src={w.data.cover} alt={w.data.coverAlt ?? ''} widths={[420, 760, 1100]} sizes={w.data.kind === 'case' ? '(max-width: 900px) 92vw, 600px' : '(max-width: 900px) 92vw, 400px'} format="webp" loading="lazy" />
+              </div>
+            )}
+            <div class="work__body">
+              {w.data.kind === 'case' && <span class="work__tag">{W.detail}</span>}
+              <p class="work__big display" data-count={n?.n} data-format={n?.fmt}>{c.big}</p>
+              <p class="work__biglabel">{c.bigLabel}</p>
+              <h3 class="work__name">{c.name}</h3>
+              <p class="work__where">{c.where}</p>
+              <p class="work__line">{c.line}</p>
+              <span class="work__more">{W.open}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
           </a>
         </li>
       );
@@ -84,20 +99,6 @@ const count = (big: string) => {
       <li data-reveal>
         <p class="sit__problem display">{s.problem}</p>
         <p class="sit__answer">{s.answer} <a href={routes[s.proof][lang]}>{s.proofLabel}<span aria-hidden="true"> →</span></a></p>
-      </li>
-    ))}
-  </ul>
-</section>
-
-<section class="also wrap" aria-labelledby="also-title">
-  <h2 id="also-title" class="display" data-lines>{h.alsoTitle}</h2>
-  <ul class="also__list">
-    {h.also.map((a) => (
-      <li data-reveal>
-        <div class="also__head"><h3>{a.name}</h3><span>{a.when}</span></div>
-        {a.img === 'forum' && <Image class="also__img" src={forum} widths={[400, 720]} sizes="(max-width: 900px) 90vw, 560px" format="webp" alt={lang === 'fr' ? "Page d'accueil du site du Forum ECC Entreprises (photo de fond floutée)" : 'Home page of the ECC Business Forum website (background photo blurred)'} loading="lazy" />}
-        <p>{a.text}</p>
-        {a.link && <a href={a.link.href}>{a.link.label}</a>}
       </li>
     ))}
   </ul>
@@ -141,20 +142,29 @@ const count = (big: string) => {
   /* ---------- works ---------- */
   section + section { margin-top: clamp(5rem, 11vw, 9rem); }
   h2 { font-size: var(--t-h2); line-height: 1.05; margin: 0 0 2rem; color: var(--coral); }
-  .works__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .works__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 2rem; }
+  .works__head h2 { margin: 0; }
+  .works__head p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .works__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+  .work { grid-column: span 2; }
+  .work--case { grid-column: span 3; }
   .work__link {
-    display: flex; flex-direction: column; height: 100%; padding: 1.6rem; text-decoration: none;
+    display: flex; flex-direction: column; height: 100%; text-decoration: none; overflow: hidden;
     background: var(--ground-2); border: 1px solid var(--hair); border-radius: var(--radius);
     transition: border-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
   }
   .work__link:hover { border-color: var(--hair-strong); background: var(--ground-3); transform: translateY(-4px); color: inherit; }
-  .work__big { margin: 0; font-size: var(--t-big); font-weight: 800; font-stretch: 72%; line-height: 0.9; color: var(--coral); font-variant-numeric: tabular-nums; }
-  .work__biglabel { margin: 0.4rem 0 1.4rem; color: var(--paper); font-weight: 500; }
-  .work__name { margin: 0; font-size: 1.35rem; }
-  .work__where { margin: 0.1rem 0 0.9rem; color: var(--muted); font-size: var(--t-small); }
-  .work__line { margin: 0 0 0.9rem; }
-  .work__facts { margin: 0 0 1rem; padding-left: 1.1rem; font-size: var(--t-small); color: var(--text); }
-  .work__src { margin: 0 0 1.4rem; font-size: var(--t-micro); color: var(--faint); }
+  .work__media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper); border-bottom: 1px solid var(--hair); }
+  .work__media :global(img) { width: 100%; height: 100%; object-fit: contain; object-position: center; transition: transform var(--dur-3) var(--ease); }
+  .work__link:hover .work__media :global(img) { transform: scale(1.03); }
+  .work__body { display: flex; flex-direction: column; flex: 1; padding: 1.4rem 1.5rem 1.5rem; }
+  .work__tag { align-self: flex-start; font-size: var(--t-micro); font-weight: 600; color: var(--ground); background: var(--coral); border-radius: 999px; padding: 0.25em 0.7em; margin-bottom: 0.9rem; }
+  .work__big { margin: 0; font-size: clamp(2.2rem, 3.4vw, 3.2rem); font-weight: 800; font-stretch: 72%; line-height: 0.92; color: var(--coral); font-variant-numeric: tabular-nums; }
+  .work--case .work__big { font-size: var(--t-big); }
+  .work__biglabel { margin: 0.4rem 0 1.1rem; color: var(--paper); font-weight: 500; font-size: var(--t-small); }
+  .work__name { margin: 0; font-size: 1.25rem; }
+  .work__where { margin: 0.1rem 0 0.8rem; color: var(--muted); font-size: var(--t-small); }
+  .work__line { margin: 0 0 1.2rem; font-size: var(--t-small); text-wrap: pretty; }
   .work__more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.4em; font-weight: 600; color: var(--coral); }
   .work__more svg { transition: transform var(--dur-2) var(--ease); }
   .work__link:hover .work__more svg { transform: translateX(4px); }
@@ -170,23 +180,18 @@ const count = (big: string) => {
   .work__facts li, .sit__answer { text-wrap: pretty; }
   .sit__answer a { color: var(--coral); font-weight: 600; white-space: nowrap; }
 
-  /* ---------- also ---------- */
-  .also__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-  .also__list li { border: 1px solid var(--hair); border-radius: var(--radius); padding: 1.4rem 1.5rem; }
-  .also__head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
-  .also__head h3 { margin: 0; font-size: 1.15rem; }
-  .also__head span { font-size: var(--t-micro); color: var(--faint); white-space: nowrap; }
-  .also__list p { margin: 0.6rem 0; font-size: var(--t-small); }
-  .also__list a { color: var(--coral); font-size: var(--t-small); font-weight: 600; overflow-wrap: anywhere; }
-  .also__list :global(.also__img) { width: 100%; height: auto; border-radius: 10px; margin-top: 0.9rem; border: 1px solid var(--hair); }
-
   /* ---------- reach ---------- */
   .reach { text-align: left; }
   .reach h2 { font-size: clamp(2.4rem, 6vw, 5rem); margin-bottom: 1rem; }
   .reach p { font-size: var(--t-lead); max-width: 48ch; margin: 0 0 1.75rem; }
 
   @media (max-width: 900px) {
-    .works__list, .situations__list, .also__list { grid-template-columns: minmax(0, 1fr); }
+    .works__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .work, .work--case { grid-column: span 1; }
+    .situations__list { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .works__list { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 760px) {
     .intro__body { grid-template-columns: 1fr; }

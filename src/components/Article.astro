@@ -2,7 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import portrait from '../assets/ilyas-corail.png';
-import { routes, ui, contact, type Lang, type RouteKey } from '../data/site';
+import { routes, ui, contact, workUrl, type Lang } from '../data/site';
 
 interface Props { entry: CollectionEntry<'pages'> }
 const { entry } = Astro.props;
@@ -11,21 +11,20 @@ const d = entry.data;
 const lang = d.lang as Lang;
 const t = ui[lang];
 const L = lang === 'fr'
-  ? { thirty: 'En 30 secondes', code: 'Voir le code', back: 'Tous les travaux', next: 'Étude suivante', contact: 'Une question sur ce travail ?' }
-  : { thirty: 'In 30 seconds', code: 'See the code', back: 'All work', next: 'Next case study', contact: 'A question about this work?' };
-const slugKey: Record<string, RouteKey> = { 'cfl-cargo': 'cfl', projex: 'projex', investmind: 'investmind' };
+  ? { thirty: 'En 30 secondes', code: 'Voir le code', live: 'Voir le site', back: 'Tous les travaux', next: 'Travail suivant', contact: 'Une question sur ce travail ?' }
+  : { thirty: 'In 30 seconds', code: 'See the code', live: 'Visit the site', back: 'All work', next: 'Next piece of work', contact: 'A question about this work?' };
 
 let next: CollectionEntry<'pages'> | undefined;
-if (d.kind === 'case') {
-  const cases = (await getCollection('pages', (e) => e.data.lang === lang && e.data.kind === 'case'))
+if (d.kind !== 'page') {
+  const cases = (await getCollection('pages', (e) => e.data.lang === lang && e.data.kind !== 'page'))
     .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
-  const i = cases.findIndex((c) => c.data.page === d.slug);
+  const i = cases.findIndex((c) => c.data.page === d.page);
   next = cases[(i + 1) % cases.length];
 }
 ---
 <article class={`article article--${d.kind}`}>
   <header class="article__head wrap">
-    {d.kind === 'case' && <a class="article__back" href={`${routes.home[lang]}#travaux`}><span aria-hidden="true">← </span>{L.back}</a>}
+    {d.kind !== 'page' && <a class="article__back" href={`${routes.home[lang]}#travaux`}><span aria-hidden="true">← </span>{L.back}</a>}
     <h1 class="display" data-lines>{d.title}</h1>
     {d.lead && <p class="article__lead">{d.lead}</p>}
     {d.meta && <p class="article__meta">{d.meta}</p>}
@@ -35,11 +34,14 @@ if (d.kind === 'case') {
     <section class="thirty wrap" aria-labelledby="thirty">
       <h2 id="thirty">{L.thirty}</h2>
       <ul>{d.summary.map((s) => <li data-reveal>{s}</li>)}</ul>
-      {d.code && <a class="btn" href={d.code}>{L.code}<span aria-hidden="true"> ↗</span></a>}
+      <div class="thirty__links">
+        {d.live && <a class="btn btn--solid" href={d.live}>{L.live}<span aria-hidden="true"> ↗</span></a>}
+        {d.code && <a class="btn" href={d.code}>{L.code}<span aria-hidden="true"> ↗</span></a>}
+      </div>
     </section>
   )}
 
-  {d.slug === 'a-propos' && (
+  {d.page === 'a-propos' && (
     <div class="about-photo wrap">
       <Picture src={portrait} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 560]} sizes="(max-width: 760px) 60vw, 280px"
         alt={lang === 'fr' ? "Portrait d'Ilyas Ben Alla" : 'Portrait of Ilyas Ben Alla'} />
@@ -52,7 +54,7 @@ if (d.kind === 'case') {
 
   <div class="article__end wrap">
     {next && (
-      <a class="next" href={routes[slugKey[next.data.page]][lang]}>
+      <a class="next" href={workUrl(next.data.page, lang)}>
         <span class="next__label">{L.next}</span>
         <span class="next__title display">{next.data.title}</span>
       </a>
@@ -77,6 +79,7 @@ if (d.kind === 'case') {
   .thirty { margin-top: 2.5rem; }
   .thirty h2 { font-family: var(--font-text); font-size: var(--t-small); font-weight: 600; letter-spacing: 0.02em; color: var(--muted); margin: 0 0 0.75rem; }
   .thirty ul { list-style: none; margin: 0 0 1.5rem; padding: 0; border-top: 1px solid var(--hair); }
+  .thirty__links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .thirty li { padding: 1rem 0; border-bottom: 1px solid var(--hair); font-size: var(--t-lead); color: var(--paper); }
 
   .about-photo { margin-top: 2rem; }

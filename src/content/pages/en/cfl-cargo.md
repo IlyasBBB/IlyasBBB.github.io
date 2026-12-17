@@ -3,9 +3,12 @@ lang: "en"
 page: "cfl-cargo"
 title: "Eight months on a rail freight operator's ERP"
 kind: "case"
-order: 1
 summary: ["65% less time per regression test run: about 2 hours by hand, around 40 minutes once automated.", "Functional lead on one ERP module, from requirement to go-live: a project committee every week, acceptance testing of every release, user training.", "All project tracking moved from Microsoft Planner to Jira, which became the team's tool."]
 meta: "CFL Cargo, Dudelange (Luxembourg) · September 2025 – April 2026 · intern in the Corail ERP project team, supervised by the team manager"
+order: 1
+card: {"name": "CFL Cargo", "where": "Rail freight ERP, Luxembourg", "big": "−65%", "bigLabel": "testing time", "line": "Automated regression tests, then functional lead on one module, from requirement to go-live."}
+cover: "../../../assets/work/cfl-cover.png"
+coverAlt: "Diagram of a train inspection, from the platform to the ERP"
 ---
 
 ## Context

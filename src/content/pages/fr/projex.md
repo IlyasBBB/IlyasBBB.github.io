@@ -3,10 +3,13 @@ lang: "fr"
 page: "projex"
 title: "Une application de tickets, écrite deux fois avant d'être la bonne"
 kind: "case"
-order: 2
 summary: ["Une application Django de suivi des tickets, utilisée par l'équipe de 6 personnes de la Digital Factory de Cosumar.", "Deux premières versions écartées parce que j'avais mal compris le besoin, puis des prototypes montrés aux utilisateurs jusqu'à la bonne.", "Deux ans plus tard, le code repris : failles d'accès corrigées, workflow appliqué côté serveur, 32 tests, intégration continue."]
 meta: "Digital Factory de Cosumar, Casablanca · juillet – août 2024 (6 semaines), reprise en novembre 2026 · stagiaire développeur web · Django, JavaScript"
 code: "https://github.com/IlyasBBB/Gestion-de-projets"
+order: 2
+card: {"name": "ProjeX", "where": "Digital Factory de Cosumar", "big": "6", "bigLabel": "personnes de l'équipe s'en servaient", "line": "Une application de suivi des tickets, construite avec ses utilisateurs, puis reprise pour la rendre solide."}
+cover: "../../../assets/work/projex-tableau.png"
+coverAlt: "Tableau de l'administrateur de ProjeX"
 ---
 
 ## Le besoin

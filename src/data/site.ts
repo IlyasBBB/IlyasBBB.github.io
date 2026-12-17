@@ -19,6 +19,9 @@ export const routes = {
 } as const;
 export type RouteKey = keyof typeof routes;
 
+/** URL of any work page (case study or project) in a given language. */
+export const workUrl = (page: string, lang: Lang) => (lang === 'fr' ? `/travaux/${page}/` : `/en/work/${page}/`);
+
 export const ui = {
   fr: {
     skip: 'Aller au contenu',
